@@ -244,9 +244,10 @@ fleet-gate-rules:
 # Generated from fleet payload/lint/recipes.just. Do not edit inside this block:
 #      edit it there, then run `just sync` in fleet.
 
-# Fail if the repo's ruff config does not extend the shared one, pyproject.toml carries a table the delivered config overrides, or anything names a Python version other than .python-version.
+# Fail if the repo's ruff config does not extend the shared one, pyproject.toml carries a table the delivered config overrides, anything names a Python version other than .python-version, or a uv project lacks `[tool.uv] prerelease = "explicit"`.
 fleet-gate-lint:
     @uv run --script .fleet/lint/check_lint_config.py
     @uv run --script .fleet/lint/check_python_version.py
+    @uv run --script .fleet/lint/check_uv_settings.py
 
 # END FLEET RECIPES (LINT)

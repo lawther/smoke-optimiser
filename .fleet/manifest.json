@@ -197,7 +197,7 @@
           "begin": "# BEGIN FLEET RECIPES (LINT)",
           "end": "# END FLEET RECIPES (LINT)",
           "path": "Justfile",
-          "sha256": "02ccb0122d7e86a76e1278a2a93179a7639b5faebf06ed304c96085f5e9da29f"
+          "sha256": "d488eec8bba43f114676f0be70795c1df34a96344cb6f74b65c570ad5be2e0ad"
         }
       ],
       "files": [
@@ -212,6 +212,11 @@
           "sha256": "620c59ed2b9fa161000a94a66a0da6b03fd6b24f9a8e03f9acdd53c6196c3a52"
         },
         {
+          "executable": true,
+          "path": ".fleet/lint/check_uv_settings.py",
+          "sha256": "aba234d3217b59a139d4be663f754faf7bd5dc6bd5ed98d0aa5e5f90ae71dcde"
+        },
+        {
           "executable": false,
           "path": "ruff_shared.toml",
           "sha256": "ccfbaaa82c2e128285f03d0da7bb6cfb1a0154fdb2f274fd9d9d49e1a6d53faf"
@@ -223,7 +228,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@273ac56"
+      "source": "fleet@a1f8eeb"
     },
     "rules": {
       "blocks": [
