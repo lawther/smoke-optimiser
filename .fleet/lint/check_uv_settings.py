@@ -7,14 +7,15 @@
 #     "pydantic>=2.12",
 # ]
 # ///
-"""Fail when a uv project in this repo does not set `[tool.uv] prerelease = "explicit"`.
+"""Fail when a uv project in this repo does not set `[tool.uv] prerelease` to the repo's policy.
 
-With the setting, a manual `uv lock` or `uv add` obeys the rule fleet's update-deps applies: a
-prerelease is locked only for a package whose own requirement names one. fleet's uv settings
-sync writes it, and this check catches what the sync has not reached yet: a new subproject, or a
-setting someone changed. It names each tracked pyproject.toml with a `[project]` table that lacks
-the setting, and each uv.toml beside such a project that sets another prerelease, because uv
-reads that file in place of the pyproject's `[tool.uv]`.
+The policy is `explicit` unless fleet.toml takes another in `[uv] prerelease`. With `explicit`, a
+manual `uv lock` or `uv add` obeys the rule fleet's update-deps applies: a prerelease is locked
+only for a package whose own requirement names one. fleet's uv settings sync writes the setting,
+and this check catches what the sync has not reached yet: a new subproject, or a setting someone
+changed. It names each tracked pyproject.toml with a `[project]` table that lacks the policy, and
+each uv.toml beside such a project that sets another prerelease, because uv reads that file in
+place of the pyproject's `[tool.uv]`.
 
 This script judges the repo at the working directory, or at the repo root given as its only
 argument.
@@ -23,6 +24,7 @@ argument.
 from __future__ import annotations
 
 import argparse
+import importlib
 import pathlib
 import subprocess
 import sys
@@ -31,9 +33,15 @@ from typing import NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+# fleet.toml's model lives in the core family's directory, beside this one in .fleet/ and in payload/.
+sys.dont_write_bytecode = True
+_CORE = pathlib.Path(__file__).resolve().parent.parent / "core"
+if str(_CORE) not in sys.path:
+    sys.path.insert(0, str(_CORE))
+fleet_config = importlib.import_module("fleet_config")
+
 PYPROJECT_NAME = "pyproject.toml"
 UV_CONFIG_NAME = "uv.toml"
-EXPLICIT = "explicit"
 
 
 class Finding(NamedTuple):
@@ -86,8 +94,8 @@ def _read(path: pathlib.Path) -> dict[str, object] | None:
         return None
 
 
-def judge(root: pathlib.Path) -> list[Finding]:
-    """What is wrong with the uv settings of the repo at `root`; empty when nothing."""
+def judge(root: pathlib.Path, policy: str) -> list[Finding]:
+    """What is wrong with the uv settings of the repo at `root` against its `policy`; empty when nothing."""
     findings: list[Finding] = []
     for path in tracked_files(root):
         if path.name != PYPROJECT_NAME or not (root / path).is_file():
@@ -104,17 +112,15 @@ def judge(root: pathlib.Path) -> list[Finding]:
         if not parsed.is_project:
             continue
         held = parsed.tool.uv.prerelease
-        if held != EXPLICIT:
+        if held != policy:
             findings.append(
-                Finding(
-                    path, f'[tool.uv] prerelease is {held!r}, not "{EXPLICIT}": run `just sync-uv-settings` in fleet'
-                )
+                Finding(path, f"[tool.uv] prerelease is {held!r}, not {policy!r}: run `just sync-uv-settings` in fleet")
             )
         config = path.parent / UV_CONFIG_NAME
         other = _read(root / config) if (root / config).is_file() else {}
         if other is None:
             findings.append(Finding(config, "not valid TOML"))
-        elif other.get("prerelease", EXPLICIT) != EXPLICIT:
+        elif other.get("prerelease", policy) != policy:
             findings.append(
                 Finding(config, f"sets prerelease = {other['prerelease']!r}, which uv reads in place of [tool.uv]")
             )
@@ -124,7 +130,12 @@ def judge(root: pathlib.Path) -> list[Finding]:
 def run(root: pathlib.Path) -> int:
     """Judge the repo at `root`, print what is wrong with it, and return the exit status."""
     try:
-        findings = judge(root)
+        policy = fleet_config.load(root).uv.prerelease.value
+    except fleet_config.FleetConfigError as error:
+        print(f"FAIL  {fleet_config.FLEET_TOML}: {'; '.join(error.problems)}")
+        return 1
+    try:
+        findings = judge(root, policy)
     except GitError as error:
         print(f"FAIL  {error}")
         return 1
@@ -132,7 +143,7 @@ def run(root: pathlib.Path) -> int:
         print(f"FAIL  {finding.subject}: {finding.detail}")
     if findings:
         return 1
-    print(f'ok    every uv project sets prerelease = "{EXPLICIT}"')
+    print(f"ok    every uv project sets prerelease = {policy!r}")
     return 0
 
 
