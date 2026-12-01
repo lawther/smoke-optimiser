@@ -127,11 +127,11 @@
         {
           "executable": true,
           "path": ".fleet/core/fleet_config.py",
-          "sha256": "d5ab9743752823be23b4cd732ab89a602cc97b8eb97b55090873879844567303"
+          "sha256": "e3956913ad89972f53f7099aabf25dcb0d951a9e747febbae69e2ce41bb47eee"
         }
       ],
       "registrations": [],
-      "source": "fleet@38c641f"
+      "source": "fleet@c91e089"
     },
     "git_hooks": {
       "blocks": [
@@ -214,7 +214,7 @@
         {
           "executable": true,
           "path": ".fleet/lint/check_uv_settings.py",
-          "sha256": "aba234d3217b59a139d4be663f754faf7bd5dc6bd5ed98d0aa5e5f90ae71dcde"
+          "sha256": "b36d37cc8755bef640d991e947ae9ac2014ae03a289c658c807505f274ee449d"
         },
         {
           "executable": false,
@@ -228,7 +228,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@a1f8eeb"
+      "source": "fleet@c91e089"
     },
     "rules": {
       "blocks": [

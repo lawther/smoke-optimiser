@@ -36,6 +36,9 @@ python_project_dir = "api"
 
 [python]
 floor = "3.12"
+
+[uv]
+prerelease = "if-necessary"
 ```
 """
 
@@ -135,6 +138,26 @@ class Python(_Section):
         return value
 
 
+class UvPrerelease(enum.Enum):
+    """A uv prerelease policy a repo may take. The value is uv's name for it."""
+
+    EXPLICIT = "explicit"
+    IF_NECESSARY = "if-necessary"
+
+
+class Uv(_Section):
+    """The `[uv]` section, read by the uv settings sync, its check and update-deps.
+
+    `prerelease` is the policy written to `[tool.uv] prerelease` in every uv project and used for
+    every lock update-deps makes. The default, `explicit`, locks a prerelease only for a package
+    whose own requirement names one. A repo whose dependencies pin a prerelease of another
+    package, as the OpenTelemetry SDK pins its `0.xxbN` packages, cannot resolve under it and
+    takes `if-necessary`, uv's own default. Record the reason in a comment beside it.
+    """
+
+    prerelease: UvPrerelease = UvPrerelease.EXPLICIT
+
+
 class FleetConfig(_Section):
     """The whole of fleet.toml: a schema version and one optional section per family."""
 
@@ -143,6 +166,7 @@ class FleetConfig(_Section):
     github: Github = pydantic.Field(default_factory=Github)
     smoke: Smoke = pydantic.Field(default_factory=Smoke)
     python: Python = pydantic.Field(default_factory=Python)
+    uv: Uv = pydantic.Field(default_factory=Uv)
 
     model_config = pydantic.ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 
