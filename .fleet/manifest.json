@@ -168,7 +168,7 @@
           "begin": "# BEGIN FLEET RECIPES (GITHUB)",
           "end": "# END FLEET RECIPES (GITHUB)",
           "path": "Justfile",
-          "sha256": "bfc14c6c4678cc2af9b837d73983db3d77920e85c1dfbcf246f6f2de2e88e3b2"
+          "sha256": "d3be35959d1690e127092907c882ed0244fbe9a31ad6b05fc18bb1d5e5cd2689"
         }
       ],
       "files": [
@@ -189,7 +189,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@3d39e44"
+      "source": "fleet@a1f8eeb"
     },
     "lint": {
       "blocks": [

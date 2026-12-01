@@ -214,7 +214,7 @@ lint-workflows:
     #!/usr/bin/env bash
     set -uo pipefail
     status=0
-    uvx zizmor@1.32.0 --offline . || status=$?
+    uvx zizmor@1.33.1 --offline . || status=$?
     if [ "$status" -eq 3 ]; then
         echo "lint-workflows: nothing to audit"
         exit 0
