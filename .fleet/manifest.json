@@ -122,7 +122,7 @@
         {
           "executable": true,
           "path": ".fleet/core/check_recipes_wired.py",
-          "sha256": "951eadd1253407c7c850272e422b806cf36f99e4ec48edb8e82f7378e33a9552"
+          "sha256": "7f359a4851bad998691cd998577907773612d3a611e1b91a84791783ec494d28"
         },
         {
           "executable": true,
@@ -131,7 +131,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@c91e089"
+      "source": "fleet@1938425"
     },
     "git_hooks": {
       "blocks": [
