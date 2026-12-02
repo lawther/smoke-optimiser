@@ -84,9 +84,7 @@ precommit: precommit-fleet
     (
         set -e
         just _lint-justfile
-        uv run ruff format
-        uv run ruff check --fix
-        just extra-lints
+        just lint
         xargs -r -0 git add < "$staged_list"
         uv run ty check
         uv run pytest
