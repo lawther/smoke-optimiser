@@ -71,10 +71,6 @@ test-cov:
 # This Justfile is the Single Source Of Truth (SSOT) for all pre-commit checks.
 precommit: precommit-fleet
     #!/usr/bin/env bash
-    if [[ "$(git config core.hooksPath 2>/dev/null)" != ".fleet/git_hooks" ]]; then
-        echo "Git hooks not configured — installing now..."
-        just setup-git-hooks
-    fi
     echo "Running precommit checks..."
     uv lock --check || { echo "❌ uv.lock is out of sync with pyproject.toml"; exit 1; }
     tmpfile=$(mktemp)
