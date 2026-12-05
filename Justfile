@@ -16,7 +16,7 @@ check-fleet:
 # carries the family with the next sync.
 #
 # Run every check the fleet requires of this repo: the integrity check and each family's gate.
-precommit-fleet: check-fleet fleet-gate-core fleet-gate-rules fleet-gate-lint fleet-gate-github
+precommit-fleet: check-fleet fleet-gate-core fleet-gate-rules fleet-gate-git-hooks fleet-gate-lint fleet-gate-github
 
 # Fail if the repo's precommit skips precommit-fleet, its CI lacks uv, or its fleet.toml is invalid.
 fleet-gate-core:
