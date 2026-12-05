@@ -139,7 +139,7 @@
           "begin": "# BEGIN FLEET RECIPES (GIT_HOOKS)",
           "end": "# END FLEET RECIPES (GIT_HOOKS)",
           "path": "Justfile",
-          "sha256": "70839cba32f80d3fe9d14b26ffda9961525ee7afaa0b14555cf75e090595ea0f"
+          "sha256": "d01098bade2d33a24d2ab85259f22938a499947a78450d4d5d1de5d5bc768743"
         }
       ],
       "files": [
@@ -160,7 +160,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@078af69"
+      "source": "fleet@747711d"
     },
     "github": {
       "blocks": [

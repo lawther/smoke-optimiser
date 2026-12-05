@@ -174,27 +174,67 @@ setup-linear-history:
 # overwriting core.hooksPath disables whatever was there -- which is precisely how four
 # repos lost their beads integration without a word (ar-x4l). `bd init` does exactly
 # this, so the refusal is needed; `check-git-hooks-active` is what reports it if bd wins the
-# race anyway. An unset value and the legacy `.githooks` are both safe to replace, and a value is
-# judged by the directory it names, so an absolute path to either counts as that directory.
+# race anyway. An unset value and the legacy `.githooks` are both safe to replace; see
+# `_git-hooks-path-kind` for how a value is judged.
 #
 # Point git at .fleet/git_hooks/, so `just precommit` runs before each commit here.
 setup-git-hooks:
     #!/usr/bin/env bash
     set -euo pipefail
-    current=$(git config core.hooksPath || true)
-    root=$(git rev-parse --show-toplevel)
-    case "$current" in
-        /*) named="$current" ;;
-        *) named="$root/$current" ;;
-    esac
-    named="${named%/}"
-    if [ -n "$current" ] && [ "$named" != "$root/.githooks" ] && [ "$named" != "$root/.fleet/git_hooks" ]; then
-        echo "core.hooksPath is already $current -- refusing to overwrite it." >&2
+    if [ "$(just _git-hooks-path-kind)" = foreign ]; then
+        echo "core.hooksPath is already $(git config core.hooksPath) -- refusing to overwrite it." >&2
         echo "git reads one hooks directory only; merge the two before setting this." >&2
         exit 1
     fi
     git config core.hooksPath .fleet/git_hooks
     echo "Git hooks set up"
+
+# Only reads git config while the value is already right. Every agent worktree of a repo
+# shares one .git/config, and agents commit in parallel, so a gate that rewrote the value on
+# each run would contend for the config lock.
+#
+# Fail unless git runs .fleet/git_hooks/ here, pointing it there first if nothing else holds it.
+fleet-gate-git-hooks:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "$(just _git-hooks-path-kind)" != current ]; then
+        echo "Git hooks not configured -- installing now..."
+        just setup-git-hooks
+    fi
+
+# A value is judged by the directory it names, not by its spelling. Creating a Claude Code
+# worktree rewrites a relative core.hooksPath in the shared .git/config to an absolute path
+# into the main checkout, so inside a linked worktree a path naming the main checkout's
+# directory counts the same as one naming this worktree's own.
+#
+# Print how core.hooksPath stands here: current, replaceable (unset or .githooks) or foreign.
+_git-hooks-path-kind:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    current=$(git config core.hooksPath || true)
+    if [ -z "$current" ]; then
+        echo replaceable
+        exit 0
+    fi
+    here=$(git rev-parse --show-toplevel)
+    main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+    case "$current" in
+        /*) named="$current" ;;
+        *) named="$here/$current" ;;
+    esac
+    named=$(cd "$named" 2>/dev/null && pwd -P || echo "${named%/}")
+    for root in "$here" "$main"; do
+        root=$(cd "$root" && pwd -P)
+        if [ "$named" = "$root/.fleet/git_hooks" ]; then
+            echo current
+            exit 0
+        fi
+        if [ "$named" = "$root/.githooks" ]; then
+            echo replaceable
+            exit 0
+        fi
+    done
+    echo foreign
 
 # END FLEET RECIPES (GIT_HOOKS)
 
