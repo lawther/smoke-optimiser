@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fleet-managed copy of fleet payload/git_hooks/pre-push. Do not edit it here:
 #      edit it there, then run `just sync` in fleet.
-# Git pre-push hook — refuses to push any merge commit.
+# Git pre-push hook — refuses to push any merge commit, then backs up the bd database.
 #
 # `pre-merge-commit` stops a merge commit being created locally, but that is not the
 # only way one reaches a push: `--no-verify` bypasses it, GUI clients often skip hooks
@@ -12,6 +12,9 @@
 #
 # Only scans the commits actually being pushed (local ref vs. its remote-tracking
 # state), not the whole repo history, so it stays fast regardless of repo age.
+#
+# In a repo that uses bd, the push also sends its Dolt database (issues and memories) to the
+# remote, and a failure there refuses the whole push: it is the database's only backup.
 #
 # This file is version-controlled in .fleet/git_hooks/. To activate it on a fresh clone:
 #
@@ -42,5 +45,14 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         exit 1
     fi
 done
+
+if [ -d "$(git rev-parse --show-toplevel)/.beads" ]; then
+    # git runs hooks with variables naming this repo, which would redirect the git that bd runs.
+    unset $(git rev-parse --local-env-vars)
+    if ! bd dolt push </dev/null >&2; then
+        echo "error: the bd database was not backed up, so nothing was pushed (bd's reason is above)" >&2
+        exit 1
+    fi
+fi
 
 exit 0

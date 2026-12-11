@@ -156,11 +156,11 @@
         {
           "executable": true,
           "path": ".fleet/git_hooks/pre-push",
-          "sha256": "6c34edb4fa910fd0fe01054ca2030b112b36af07a7226bccec42753249ca1c6e"
+          "sha256": "3126f8bc9e94888a6ace7a230edc1f346e583f43cb7681149ba8f865b94a03a9"
         }
       ],
       "registrations": [],
-      "source": "fleet@747711d"
+      "source": "fleet@79faa6c"
     },
     "github": {
       "blocks": [
