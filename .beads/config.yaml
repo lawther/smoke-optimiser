@@ -67,4 +67,4 @@
 
 sync.remote: "git+https://github.com/lawther/smoke-optimiser.git"
 export:
-    auto: true
+    auto: false
