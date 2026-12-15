@@ -240,10 +240,10 @@ _git-hooks-path-kind:
 
 # zizmor's version is fleet's locked one, stamped in by the sync, so update-deps there
 # upgrades it fleet-wide. --offline keeps the audit reproducible and token-free in the git hook;
-# known-vulnerable actions reach the fleet through Dependabot security updates instead. zizmor
-# exits 3 when it collects no input, which is a repo with no workflows, actions or dependabot.yml.
+# Dependabot alerts report known-vulnerable actions instead, and update-deps lists each one. zizmor
+# exits 3 when it collects no input, which is a repo with no workflows or composite actions.
 #
-# Audit this repo's GitHub Actions workflows, composite actions and dependabot.yml with zizmor.
+# Audit this repo's GitHub Actions workflows and composite actions with zizmor.
 lint-workflows:
     #!/usr/bin/env bash
     set -uo pipefail
@@ -255,12 +255,10 @@ lint-workflows:
     fi
     exit "$status"
 
-# Exemptions from these checks are the repo's own, in its fleet.toml.
-#
-# Fail if a workflow fails zizmor, an action is not pinned to a commit SHA, or dependabot.yml can open version updates.
+# Fail if a workflow fails zizmor, an action is not pinned to a commit SHA, or the repo tracks a dependabot.yml.
 fleet-gate-github: lint-workflows
     @uv run --script .fleet/github/check_actions_pinned.py
-    @uv run --script .fleet/github/check_dependabot_security.py
+    @uv run --script .fleet/github/check_no_dependabot.py
 
 # END FLEET RECIPES (GITHUB)
 

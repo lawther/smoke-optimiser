@@ -7,10 +7,10 @@
 # ///
 """SessionStart: say so when `just update-deps` in fleet has not finished for a week.
 
-`just update-deps` in fleet is the only thing that brings routine dependency upgrades, and
-the only way patched Docker base images and Rust toolchains arrive. Nothing runs it on a
-schedule, so this reminds the agent, in every enrolled repo, to tell the user when it is
-overdue. A week matches the weekly cadence Dependabot version updates had.
+`just update-deps` in fleet is the only thing that brings dependency upgrades and the fixes for
+open Dependabot alerts, and the only way patched Docker base images and Rust toolchains arrive.
+Nothing runs it on a schedule, so this reminds the agent, in every enrolled repo, to tell the
+user when it is overdue. A week is as long as a published fix should wait.
 
 The stamp is written by `fleet ops update-deps` when a fleet run finishes: one ISO 8601 timestamp with
 a timezone. A missing or unreadable stamp reads as never run. A fresh one prints nothing.

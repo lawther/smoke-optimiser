@@ -28,9 +28,6 @@ schema = 1
 project_dir = "app"
 deps_exempt = ["refresh-locks"]
 
-[github]
-dependabot_exempt = ["cargo"]
-
 [smoke]
 python_project_dir = "api"
 
@@ -61,18 +58,6 @@ NO_FLOOR_PIN = ""
 _MAJOR_MINOR = re.compile(r"\d+\.\d+")
 
 
-class Ecosystem(enum.Enum):
-    """A Dependabot package ecosystem the security-group check understands.
-
-    The value is the `package-ecosystem` name in dependabot.yml and in `dependabot_exempt`.
-    """
-
-    UV = "uv"
-    NPM = "npm"
-    CARGO = "cargo"
-    GITHUB_ACTIONS = "github-actions"
-
-
 class _Section(pydantic.BaseModel):
     model_config = pydantic.ConfigDict(extra="forbid", frozen=True)
 
@@ -93,17 +78,6 @@ class Npm(_Section):
 
     project_dir: str = REPO_ROOT_DIR
     deps_exempt: frozenset[str] = frozenset()
-
-
-class Github(_Section):
-    """The `[github]` section, read by the github family's checks.
-
-    `dependabot_exempt` lists the Dependabot ecosystems this repo deliberately leaves without a
-    security-updates group, so `check_dependabot_security` does not report them. Record the
-    reason in a comment beside it.
-    """
-
-    dependabot_exempt: frozenset[Ecosystem] = frozenset()
 
 
 class Smoke(_Section):
@@ -163,7 +137,6 @@ class FleetConfig(_Section):
 
     schema_version: Literal[1] = pydantic.Field(alias="schema")
     npm: Npm = pydantic.Field(default_factory=Npm)
-    github: Github = pydantic.Field(default_factory=Github)
     smoke: Smoke = pydantic.Field(default_factory=Smoke)
     python: Python = pydantic.Field(default_factory=Python)
     uv: Uv = pydantic.Field(default_factory=Uv)

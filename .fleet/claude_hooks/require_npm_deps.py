@@ -11,8 +11,8 @@ The synced `_npm-deps` just recipe makes node_modules match package-lock.json, a
 recipe that runs npm tooling depends on it. A command typed straight into the shell does
 not: `npx vitest` after a regenerated lockfile tests the packages that happen to be
 installed, not the ones the lockfile pins, and passes or fails on the wrong code. Fixing a
-Dependabot PR is exactly when that happens, and the false green it gives is what this
-guards against.
+dependency bump update-deps could not land is exactly when that happens, and the false green
+it gives is what this guards against.
 
 SCOPE. The hook acts only where the justfile found by walking up from the payload's `cwd`
 carries the synced NPM_DEPS block, so it is inert in every repo without an npm project and

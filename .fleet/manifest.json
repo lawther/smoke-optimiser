@@ -41,12 +41,12 @@
         {
           "executable": true,
           "path": ".fleet/claude_hooks/require_npm_deps.py",
-          "sha256": "9424b9cb6b985ec8d7bf7b26242505eec9e6a9322836024855249807e1495114"
+          "sha256": "d59905e659e15fa0b2c1e7bd38f97a476cf455e51408beb6c8b0f0dab7310783"
         },
         {
           "executable": true,
           "path": ".fleet/claude_hooks/update_deps_staleness.py",
-          "sha256": "6d9541c66d7c1843f1aedb2071918fddd5e8ebd1d46615384eafbe135b75be79"
+          "sha256": "79fe4dad37f93a98ea4feddf84461b0ff136f280a25c382ff161cf10a186ec9a"
         },
         {
           "executable": true,
@@ -96,7 +96,7 @@
           "matcher": ""
         }
       ],
-      "source": "fleet@c074d1a"
+      "source": "fleet@3e40a33"
     },
     "core": {
       "blocks": [
@@ -127,11 +127,11 @@
         {
           "executable": true,
           "path": ".fleet/core/fleet_config.py",
-          "sha256": "e3956913ad89972f53f7099aabf25dcb0d951a9e747febbae69e2ce41bb47eee"
+          "sha256": "01e3e1e626009b6486f5e1e0b2704bbcf45d323973a3098b278a3ce70d609e61"
         }
       ],
       "registrations": [],
-      "source": "fleet@4366804"
+      "source": "fleet@89d376b"
     },
     "git_hooks": {
       "blocks": [
@@ -168,7 +168,7 @@
           "begin": "# BEGIN FLEET RECIPES (GITHUB)",
           "end": "# END FLEET RECIPES (GITHUB)",
           "path": "Justfile",
-          "sha256": "d3be35959d1690e127092907c882ed0244fbe9a31ad6b05fc18bb1d5e5cd2689"
+          "sha256": "9d5c97efa815cb4b1c359aa47e290c4672b52dca7dcdda29aca8e24c941cec79"
         }
       ],
       "files": [
@@ -184,12 +184,12 @@
         },
         {
           "executable": true,
-          "path": ".fleet/github/check_dependabot_security.py",
-          "sha256": "be9e580a6f702daf67f138752d7ac3a0df9c49d95cda3fb914cedc3d44473d25"
+          "path": ".fleet/github/check_no_dependabot.py",
+          "sha256": "1cfdc67d5de75cf2afab2534b42a764e28de66381525f5a9a85c85afbe5f9a06"
         }
       ],
       "registrations": [],
-      "source": "fleet@a1f8eeb"
+      "source": "fleet@061d366"
     },
     "lint": {
       "blocks": [
