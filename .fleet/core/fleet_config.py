@@ -36,6 +36,9 @@ floor = "3.12"
 
 [uv]
 prerelease = "if-necessary"
+
+[github]
+visibility = "public"
 ```
 """
 
@@ -132,6 +135,26 @@ class Uv(_Section):
     prerelease: UvPrerelease = UvPrerelease.EXPLICIT
 
 
+class Visibility(enum.Enum):
+    """Who can see a repo on GitHub. The value is GitHub's name for it."""
+
+    PUBLIC = "public"
+    PRIVATE = "private"
+
+
+class Github(_Section):
+    """The `[github]` section, read by the github family's workflow check and the GitHub settings sync.
+
+    `visibility` is the repo's visibility on GitHub, and decides when its CI may run. A private
+    repo pays for Actions minutes, so its CI runs only on the release PR once its run is approved,
+    or by a manual run. A public repo's Actions are free, so its CI runs on every pull request and
+    push to main. The default is private, the case that costs money; the sync fails a repo whose
+    visibility on GitHub differs from the one declared here.
+    """
+
+    visibility: Visibility = Visibility.PRIVATE
+
+
 class FleetConfig(_Section):
     """The whole of fleet.toml: a schema version and one optional section per family."""
 
@@ -140,6 +163,7 @@ class FleetConfig(_Section):
     smoke: Smoke = pydantic.Field(default_factory=Smoke)
     python: Python = pydantic.Field(default_factory=Python)
     uv: Uv = pydantic.Field(default_factory=Uv)
+    github: Github = pydantic.Field(default_factory=Github)
 
     model_config = pydantic.ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 

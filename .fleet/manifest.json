@@ -127,11 +127,11 @@
         {
           "executable": true,
           "path": ".fleet/core/fleet_config.py",
-          "sha256": "01e3e1e626009b6486f5e1e0b2704bbcf45d323973a3098b278a3ce70d609e61"
+          "sha256": "d57e2ae2b90d4c3646d90fcf1a8cc441acfe9ff04b3aad5930b52c93ac855b03"
         }
       ],
       "registrations": [],
-      "source": "fleet@89d376b"
+      "source": "fleet@8315a9a"
     },
     "git_hooks": {
       "blocks": [
