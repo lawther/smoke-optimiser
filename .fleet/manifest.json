@@ -110,7 +110,7 @@
           "begin": "# BEGIN FLEET IGNORES",
           "end": "# END FLEET IGNORES",
           "path": ".gitignore",
-          "sha256": "f467ce7274133d8b2e9d4ca7e685063e9885ce63c8ddcfc964d5869de1c75aa4"
+          "sha256": "0f1b2cb9369e9f29dfa6f5208f7ab95070197387b86603897da545b18ec5a9b5"
         },
         {
           "begin": "# BEGIN FLEET RECIPES (CORE)",
@@ -137,7 +137,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@27d9de9"
+      "source": "fleet@d8bd8f7"
     },
     "git_hooks": {
       "blocks": [
