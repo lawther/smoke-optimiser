@@ -69,8 +69,9 @@ class Npm(_Section):
     """The `[npm]` section, read by the npm family's checks and by its `_npm-deps` recipe.
 
     `project_dir` is the directory holding this repo's package.json and package-lock.json,
-    relative to the repo root. The synced `_npm-deps` recipe installs there, and the repo's
-    justfile defines `npm_project_dir` to the same value.
+    relative to the repo root. The synced `_npm-deps` recipe installs there, the repo's
+    justfile defines `npm_project_dir` to the same value, and sync delivers the fleet's shared
+    Biome config, `biome_shared.jsonc`, there beside the repo's own `biome.json`.
 
     `deps_exempt` names recipes that run npm, npx, node or node_modules tooling yet must not
     depend on `_npm-deps`, so `check_npm_deps_wired` does not report them: one that
