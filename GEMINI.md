@@ -4,12 +4,12 @@
 
 # Automation
 
-- NEVER rely on manual steps (for example, the developer must remember to run a code generator after updating an API). If a step is required, add it to the `justfile`.
+- Never rely on manual steps (for example, the developer must remember to run a code generator after updating an API). If a step is required, add it to the `justfile`.
 
 # Python Code Style
 
 - All code must pass the project's linting rules.
-  - DO NOT ignore the linting rules. BAD: `if e.resp.status == 404:  # noqa: PLR2004`. GOOD: `if e.resp.status == http.HTTPStatus.NOT_FOUND:`
+  - Do not ignore the linting rules. BAD: `if e.resp.status == 404:  # noqa: PLR2004`. GOOD: `if e.resp.status == http.HTTPStatus.NOT_FOUND:`
 - Any data loaded from a file or external source (e.g. YAML, TOML, JSON, HTTP) must be validated against a Pydantic model. Never trust outside data.
 - Data that is wholly internal to the application should be represented using standard Python classes or dataclasses. Pydantic validation is not necessary.
 - I hate using NULL or None as a default value. Avoid this wherever possible. If needed, add a 'default' member of an Enum or similar.
@@ -19,7 +19,7 @@
   - Strongly prefer to make dataclasses immutable where possible. Use `@dataclass(frozen=True)`
   - Use 'NewType' to create distinct types for dynamic dict key/values. eg BAD `def func() -> dict[str, str]` GOOD `UserId = NewType('UserId', str); Address = NewType('Address', str); def func() -> dict[UserId, Address]`
   - It's OK to use dicts/tuples strictly within the scope of a single function.
-- Do not use magic numbers. Instead, go back to first principles for maximum explainability of values. The linter only catches this in a comparison (`PLR2004`) — an assignment like the BAD example below is not flagged, so this one is on you. Example:
+- Do not use magic numbers. Instead, go back to first principles for maximum explainability of values. The linter only catches this in a comparison (`PLR2004`); an assignment like the BAD example below is not flagged, so this one is on you. Example:
   - BAD: `_MIN_COVERAGE_SLOTS = 93`
   - GOOD:
     ```
@@ -39,11 +39,11 @@
 
 # Checks Architecture
 
-- The justfile is each repo's single source of truth for checks. To add, change or remove one: edit the justfile recipe, then update `.pre-commit-config.yaml` and `.github/workflows/ci.yml` to match — both call `just <recipe>`, never inline command logic.
+- The justfile is each repo's single source of truth for checks. To add, change or remove one, edit the justfile recipe, then update `.github/workflows/ci.yml` to match: CI calls `just <recipe>`, never inline command logic. The git pre-commit hook runs `just precommit`, so it needs no change of its own.
 
 # Task Tracking
 
-- Use `bd` (beads) for ALL task tracking. Never use TodoWrite, TaskCreate, or a markdown
+- Use `bd` (beads) for all task tracking. Never use TodoWrite, TaskCreate, or a markdown
   TODO list. Create the issue before writing the code, and claim it with
   `bd update <id> --claim` when you start.
 - Run `bd prime` when you need the command reference or the session-close protocol; only
@@ -59,8 +59,8 @@
 - Before saying a piece of work is done, close its issue (`bd close <id>`) and file issues
   for anything left over.
 - This section, *What You Write Describes Now, Not the Journey* and the Committing Code
-  section below are the only statements of this policy. If a generated block in some other
-  file disagrees with them, the block is wrong.
+  section below are the only statements of this policy. If `bd prime`'s output, or a block a
+  tool generated in another file, disagrees with them, that text is wrong.
 
 # What You Write Describes Now, Not the Journey
 
@@ -89,7 +89,7 @@ hash offered as a reason). Say what the thing does, not what it stopped doing.
 
 When a tool refuses to do something, that refusal is information, not an obstacle. Never reach for the flag that silences it. **Stop and ask me instead.** This is not negotiable and it is not a judgement call.
 
-A hook already blocks the concrete cases — `bd --force`, `git push --force`/`-f`/`--force-with-lease`, and `--no-verify` — and denies them with the same reasoning stated here. The same rule applies to anything else that exists to bypass a check, whether or not a hook catches it. If you believe a refusal is genuinely wrong, say so and wait — do not act first and explain afterwards. Explaining after the fact is not asking.
+A hook already blocks the concrete cases (`bd --force`, `git push --force`/`-f`/`--force-with-lease`, and `--no-verify`) and denies them with the same reasoning stated here. The same rule applies to anything else that exists to bypass a check, whether or not a hook catches it. If you believe a refusal is genuinely wrong, say so and wait; do not act first and explain afterwards. Explaining after the fact is not asking.
 
 # Asking Me Instead of Assuming
 
@@ -109,10 +109,10 @@ A hook already blocks the concrete cases — `bd --force`, `git push --force`/`-
 # Committing Code
 
 - You must always use `git add` to stage files before committing. You should never use `git commit -a`.
-- **Committing is pre-authorised; pushing is not.** You may commit finished work without asking me first — this repository grants that authority, overriding the Beads block's conservative default. Stage deliberately and commit when a change is complete and its checks pass.
+- **Committing is pre-authorised; pushing is not.** You may commit finished work without asking me first: this repository grants that authority, overriding the conservative default that `bd prime` prints. Stage deliberately and commit when a change is complete and its checks pass.
 - **Never push.** `git push` is mine alone, every time, no matter how routine the change looks. The same goes for anything else that publishes: creating or updating a PR, pushing tags or notes, and `bd dolt push`. Finish the commit, then tell me what is waiting to go out. A hook denies these operations; when it fires, ask me to run the command myself.
 - Committing authority is not a licence to widen scope: commit the work I asked for, not unrelated changes you noticed. Leave untracked files alone unless they are part of that work.
-- If a check fails, do not commit. Report the failure — routing around it with `--no-verify` is covered by *Never Override a Refusal* above.
+- If a check fails, do not commit. Report the failure; routing around it with `--no-verify` is covered by *Never Override a Refusal* above.
 
 # Conventional Commits
 
@@ -120,12 +120,12 @@ A hook already blocks the concrete cases — `bd --force`, `git push --force`/`-
 
 # Time and Date
 
-- All time and date usage and calculations MUST be timezone aware. Never create datetimes or similar without explicitly specifying a timezone.
+- All time and date usage and calculations must be timezone aware. Never create datetimes or similar without explicitly specifying a timezone.
 - Timezone-aware is not the same as DST-safe. Arithmetic on an aware datetime is wall-clock
-  (preserves local time — the right semantics for calendar and schedule code) only when its
+  (preserves local time, the right semantics for calendar and schedule code) only when its
   `tzinfo` is a real zone; a fixed offset makes the identical expression absolute elapsed
   time instead, and the two silently disagree across a DST transition. Decide which one an
-  operation needs, and do not let a widened `tzinfo`/`object`/`Any` annotation blur the two —
+  operation needs, and do not let a widened `tzinfo`/`object`/`Any` annotation blur the two:
   a `str` IANA key is fine, but a bare `tzinfo` is not. (Python: enforced by ml-lints
   ML700/ML701; not yet covered for Rust or TypeScript.)
 

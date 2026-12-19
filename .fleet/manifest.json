@@ -247,7 +247,7 @@
           "begin": "<!-- BEGIN FLEET RULES -->",
           "end": "<!-- END FLEET RULES -->",
           "path": "GEMINI.md",
-          "sha256": "cbffc3a0a1d882c4d6f4e91d76873f7d0e1114a844a99cc821b13ea381a46947"
+          "sha256": "3be6a081efb2e7a22f394276b5f2f58ace46f688a40ac029b64701e5601097bc"
         },
         {
           "begin": "# BEGIN FLEET RECIPES (RULES)",
@@ -264,7 +264,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@324a0d4"
+      "source": "fleet@2a0d4c9"
     },
     "scripts": {
       "blocks": [
