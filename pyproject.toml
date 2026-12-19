@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "smoke-optimiser"
-version = "0.3.5"
+dynamic = ["version"]
 requires-python = ">=3.14"
 description = "A Python CLI tool and pytest plugin to identify and run a minimal smoke test suite."
 readme = "README.md"
@@ -71,6 +71,9 @@ exclude_lines = [
     "def __repr__",
     "raise NotImplementedError",
 ]
+
+[tool.hatch.version]
+path = "smoke_optimiser/__init__.py"
 
 [tool.hatch.build.targets.sdist]
 exclude = [
