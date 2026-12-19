@@ -41,7 +41,7 @@
         {
           "executable": true,
           "path": ".fleet/claude_hooks/require_npm_deps.py",
-          "sha256": "d59905e659e15fa0b2c1e7bd38f97a476cf455e51408beb6c8b0f0dab7310783"
+          "sha256": "5a963de7b1fb98ee79465e13419ada719e9db86d6a93c81de904a9bed6fd8ae2"
         },
         {
           "executable": true,
@@ -96,7 +96,7 @@
           "matcher": ""
         }
       ],
-      "source": "fleet@3e40a33"
+      "source": "fleet@369cbfd"
     },
     "core": {
       "blocks": [
