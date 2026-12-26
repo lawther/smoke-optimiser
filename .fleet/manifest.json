@@ -235,11 +235,11 @@
         {
           "executable": false,
           "path": "ty.toml",
-          "sha256": "aec9f08f5e2a992e1a3b15925d8ff5c9e1eb1cd6805790392d9cd0a539fd9f9d"
+          "sha256": "9f641bb83ac7ca6e2664d1d07f2718583f633316de203a428cec5bcd33361cd8"
         }
       ],
       "registrations": [],
-      "source": "fleet@c91e089"
+      "source": "fleet@4228ec3"
     },
     "rules": {
       "blocks": [

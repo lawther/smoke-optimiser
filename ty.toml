@@ -6,16 +6,16 @@
 # at the repo's config directory and ty discovers it there. There is no per-repo seam,
 # because ty has no `extend` -- a ty.toml carrying one is rejected outright:
 #
-#   unknown field `extend`, expected one of `environment`, `src`, `rules`, `terminal`,
-#   `analysis`, `overrides`
+#   unknown field `extend`, expected one of `baseline`, `project-manager`, `environment`, `src`,
+#   `rules`, `terminal`, `analysis`, `overrides`
 #
-# Upstream asks for it in https://github.com/astral-sh/ty/issues/2137, folded into
-# https://github.com/astral-sh/ty/issues/175 and milestoned ty-1.1, with no PR in flight.
+# Upstream asks for it in https://github.com/astral-sh/ty/issues/2137 and, more broadly, in
+# https://github.com/astral-sh/ty/issues/175. Both are open, with no milestone or linked PR.
 # ar-5n4 splits this into ty_shared.toml plus a per-repo ty.toml the day it lands, matching
 # the ruff half; `fleet check ty-extend` is what will notice. Until then, a repo needing its own
 # ty settings cannot be enrolled in the ty half of this family.
 #
-# A ty.toml REPLACES `[tool.ty]` in pyproject.toml outright -- there is no merge -- so an
+# A ty.toml REPLACES `[tool.ty]` in pyproject.toml outright, with only a warning, so an
 # enrolled repo must have those tables deleted, not merely left unused. `fleet sync
 # lint-config` refuses to write a repo that still carries them.
 
@@ -27,13 +27,12 @@ exclude = [".fleet/"]
 # A submodule that may not exist is an import that may fail at runtime, not a style matter.
 possibly-missing-submodule = "error"
 
-# `unused-ignore-comment`, NOT `unused-type-ignore-comment`. The latter is what four fleet
-# repos declared, and it does nothing: ty accepts it WITHOUT an unknown-rule warning (it does
-# warn for a genuinely bogus name), so the config read as enforced and was not. Measured on
-# ty 0.0.78; see ar-v8r. Syncing this file is what fixes it fleet-wide.
-#
-# With this on, a suppression that no longer suppresses anything fails the build instead of
-# rotting. Note ty ignores mypy-style `# type: ignore` entirely -- a real suppression must be
-# spelled `# ty: ignore[rule-id]`, which is what makes ar-8q5's 66 dead comments worth sorting
-# out rather than bulk-deleting.
+# A suppression that no longer suppresses anything fails the build instead of rotting.
 unused-ignore-comment = "error"
+
+[analysis]
+# `# ty: ignore[rule-id]` is the only way to suppress an error. Set to true, this lets a bare
+# `# type: ignore` hide every error on its line without naming one. ty never honours a mypy code
+# such as `# type: ignore[assignment]`, whatever this says. `unused-type-ignore-comment` checks
+# only the comments this turns off, so it has nothing to report and is not set.
+respect-type-ignore-comments = false
