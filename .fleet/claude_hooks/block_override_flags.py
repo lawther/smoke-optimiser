@@ -197,9 +197,9 @@ UNPARSEABLE = Rule(
     name="unparseable command",
     reason=(
         "Blocked: this command's quoting could not be fully parsed, so it cannot be checked "
-        "for override flags — and a shell would most likely choke on it too, for the same "
-        "reason. Fix the quoting (an apostrophe outside double quotes is the usual cause) and "
-        "try again."
+        "for override flags. Fix the quoting (an apostrophe outside double quotes is the usual "
+        "cause). If the quoting is valid, simplify it: for example, assign a double-quoted "
+        "substitution to a variable first, without the double quotes."
     ),
 )
 
@@ -391,8 +391,8 @@ def main(argv: list[str]) -> None:
     # Fail closed, unlike `_shell_tokenise.tokenise()`'s default: this guard is a boundary,
     # not a nudge, so a command this script cannot fully account for is denied rather than
     # checked on whatever partial tokens it managed to produce. What remains unparseable
-    # after the shared tokeniser's line/quote/heredoc stitching is genuinely broken shell
-    # syntax that a real shell would reject too, not ordinary prose slipping through.
+    # after the shared tokeniser's line/quote/heredoc stitching is nearly always broken shell
+    # syntax; the exception is unusual quoting inside a double-quoted substitution.
     rule = UNPARSEABLE if result.truncated else violated_rule(command_segments(result.tokens))
     if rule is None:
         _hook_log.log_decision("block_override_flags.py", "PreToolUse", "Bash", "allow")

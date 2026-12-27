@@ -21,12 +21,12 @@
         {
           "executable": true,
           "path": ".fleet/claude_hooks/block_override_flags.py",
-          "sha256": "9afe89794655feb30af4267310d760c9804fe844ef6034ad4c7ab48328721ff8"
+          "sha256": "7dba5887157c6d853e1868c30314e2deaaf5676d16244c29ff7274ee3fd26aa7"
         },
         {
           "executable": true,
           "path": ".fleet/claude_hooks/check_bead_model.py",
-          "sha256": "bc32255f6f4ac20e9b298b30cc5c07bc8c150037a967cbf786023c770548cadf"
+          "sha256": "1350b29a2c686321e1fa24595c4038a33221ccc063277b921b081c8376684da6"
         },
         {
           "executable": true,
@@ -96,7 +96,7 @@
           "matcher": ""
         }
       ],
-      "source": "fleet@46cf2cd"
+      "source": "fleet@5bdef8c"
     },
     "core": {
       "blocks": [

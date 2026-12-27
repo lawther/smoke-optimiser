@@ -74,8 +74,8 @@ create y` was allowed (false negative -- `.index` only ever finds the first "bd"
 later command in the chain was never examined).
 
 Segmenting on shell operators is still NOT a complete fix, and does not attempt to be:
-`FOO=1 bd create`, `sh -c "bd create"`, `time`/`command`/`nohup` prefixes, `(bd
-create)` subshells, `if`/loop bodies, and `xargs` all still evade command-position
+`FOO=1 bd create`, `sh -c "bd create"`, `time`/`command`/`nohup` prefixes,
+`if`/loop bodies, and `xargs` all still evade command-position
 detection, because none of them put `bd` as the segment's first token even though `bd`
 is what ultimately runs. Closing those needs interposing on `bd` itself (a wrapper on
 PATH) rather than parsing the shell string -- tracked as a follow-up, deliberately not
@@ -520,7 +520,11 @@ def bead_model_labels(issue_ids: list[str], directory: Path) -> dict[str, list[s
             for label in issue.get("labels") or []
             if (match := _MODEL_LABEL_RE.match(label))
         ]
-        labels_by_id[issue_id] = families
+        # `bd` also takes an ID without its prefix, or only the start of one, so the answer is
+        # filed under the spelling the command used.
+        for requested in issue_ids:
+            if requested == issue_id or f"-{requested}" in issue_id:
+                labels_by_id[requested] = families
     return labels_by_id
 
 
@@ -607,7 +611,7 @@ def main() -> None:
     deny(
         f"Blocked: {agent.description} is running on '{current_family}', but {details}. Stop and ask "
         "the user whether to switch model, delegate the bead to an agent on the wanted model, "
-        "reassign the bead's model label, or claim it anyway. To claim it anyway, the user runs the "
+        "reassign the bead's model label (in a separate tool call), or claim it anyway. To claim it anyway, the user runs the "
         f"claim command for each bead at the Claude Code prompt: {claim_anyway}. The `!` runs it in "
         "the user's own shell, which this hook does not check."
     )
