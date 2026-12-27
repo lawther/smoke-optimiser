@@ -11,7 +11,7 @@
         {
           "executable": true,
           "path": ".fleet/claude_hooks/_shell_tokenise.py",
-          "sha256": "09f70642076531d87bd62b5823811da94c9644834edea113f9fae53aee1218f5"
+          "sha256": "b3b8ea408744e1222f77712f2452852173ef2f70c549b232961c812d1fc95d21"
         },
         {
           "executable": true,
@@ -26,7 +26,7 @@
         {
           "executable": true,
           "path": ".fleet/claude_hooks/check_bead_model.py",
-          "sha256": "fa656185c4b3d393eaf46d4563808e4ef9ade5f8c2977ed3ada04a6917219e6c"
+          "sha256": "bc32255f6f4ac20e9b298b30cc5c07bc8c150037a967cbf786023c770548cadf"
         },
         {
           "executable": true,
@@ -96,7 +96,7 @@
           "matcher": ""
         }
       ],
-      "source": "fleet@369cbfd"
+      "source": "fleet@46cf2cd"
     },
     "core": {
       "blocks": [

@@ -73,6 +73,12 @@ _REDIRECT_CHARS = frozenset({"<", ">"})
 # instead be the next token. `[^<]` keeps `<<<` (a here-string, which has no body) out.
 _HEREDOC_OPERATOR_RE = re.compile(r"^\d*<<(?P<dash>-?)(?P<delimiter>[^<].*)?$")
 
+# The same redirection in raw text, before shlex has split it into tokens or removed the quotes
+# round the delimiter word.
+_RAW_HEREDOC_RE = re.compile(
+    r"""(?<!<)<<(?P<dash>-?)[ \t]*(?:'(?P<single>[^'\n]*)'|"(?P<double>[^"\n]*)"|\\?(?P<bare>[^\s;&|<>()'"`]+))"""
+)
+
 # Any ordinary character will do: it is only ever appended to a chunk that already failed
 # to parse, to tell a dangling backslash apart from an unterminated quote.
 _ESCAPE_PROBE_CHAR = "x"
@@ -182,16 +188,74 @@ def space_operators(line: str) -> str:
     return "".join(out)
 
 
+def _after_quoted(text: str, start: int) -> int:
+    """The index just past the quoted or backtick span opening at `start`, or len(text) if unclosed."""
+    opener = text[start]
+    index = start + 1
+    while index < len(text):
+        char = text[index]
+        if char == "\\" and opener != "'":
+            index += 2
+        elif char == opener:
+            return index + 1
+        elif opener == '"' and text.startswith("$(", index):
+            index = _closing_paren(text, index + 2) + 1
+        elif opener == '"' and char == "`":
+            index = _after_quoted(text, index)
+        else:
+            index += 1
+    return len(text)
+
+
+def _after_heredoc_bodies(text: str, start: int, heredocs: list[Heredoc]) -> int:
+    """The index just past the bodies of `heredocs`, the first of which begins at `start`.
+
+    A heredoc whose delimiter never appears is taken to have no body, so its text is still read.
+    """
+    index = start
+    for heredoc in heredocs:
+        line_start = index
+        while line_start < len(text):
+            newline = text.find("\n", line_start)
+            line_end = len(text) if newline == -1 else newline
+            line = text[line_start:line_end]
+            line_start = line_end + 1
+            if (line.lstrip("\t") if heredoc.strips_tabs else line) == heredoc.delimiter:
+                index = line_start
+                break
+    return index
+
+
 def _closing_paren(text: str, start: int) -> int:
-    """The index of the `)` closing the `(` just before `start`, or len(text) if none does."""
+    """The index of the `)` closing the `(` just before `start`, or len(text) if none does.
+
+    Quoting starts afresh inside `$( )`, whatever quote the substitution itself sits in. A
+    bracket that is quoted, backslash-escaped, in a comment or in a heredoc body is text.
+    """
     depth = 1
-    for index in range(start, len(text)):
-        if text[index] == "(":
-            depth += 1
-        elif text[index] == ")":
-            depth -= 1
+    heredocs: list[Heredoc] = []
+    index = start
+    while index < len(text):
+        char = text[index]
+        if char == "\\":
+            index += 2
+        elif char in "'\"`":
+            index = _after_quoted(text, index)
+        elif char == "#" and (index == start or text[index - 1].isspace()):
+            newline = text.find("\n", index)
+            index = len(text) if newline == -1 else newline
+        elif char == "\n" and heredocs:
+            index = _after_heredoc_bodies(text, index + 1, heredocs)
+            heredocs = []
+        elif opened := _RAW_HEREDOC_RE.match(text, index):
+            delimiter = opened["single"] or opened["double"] or opened["bare"] or ""
+            heredocs.append(Heredoc(delimiter=delimiter, strips_tabs=bool(opened["dash"])))
+            index = opened.end()
+        else:
+            depth += {"(": 1, ")": -1}.get(char, 0)
             if depth == 0:
                 return index
+            index += 1
     return len(text)
 
 

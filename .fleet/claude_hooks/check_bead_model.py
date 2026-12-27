@@ -81,6 +81,11 @@ is what ultimately runs. Closing those needs interposing on `bd` itself (a wrapp
 PATH) rather than parsing the shell string -- tracked as a follow-up, deliberately not
 attempted here. This hook remains a nudge, not a boundary.
 
+A BEAD MAY BELONG TO ANOTHER REPO. `cd ../other && bd update <id> --claim` runs `bd` where the
+`cd` leads, so a bead the session's own directory does not have is looked up in each directory
+the command changes into. A `cd` whose target only the shell can work out (`cd $DIR`, `cd -`)
+is not followed, and a bead found nowhere counts as unlabelled.
+
 Tokenising and command-segmenting are shared with the other Bash guards -- see
 `_shell_tokenise.py` for how a newline, a heredoc body and a multi-line quoted value are
 told apart, and for the fail-open policy `tokenise()` applies here: an unparseable tail is
@@ -105,6 +110,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import shlex
 import subprocess
 import sys
 from enum import StrEnum
@@ -177,6 +183,8 @@ _BATCH_CREATE_FLAGS = frozenset({"-f", "--file", "--graph"})
 _LABEL_FLAGS = frozenset({"-l", "--labels"})
 _PARENT_FLAGS = frozenset({"--parent"})
 
+_CD_COMMAND = "cd"
+
 
 class ModelFamily(StrEnum):
     """The model families a bead's `model:` label may name."""
@@ -218,6 +226,13 @@ class IssuingAgent(NamedTuple):
 class Mismatch(NamedTuple):
     issue_id: str
     wanted_families: list[str]
+
+
+class BeadLabels(NamedTuple):
+    """A bead's model:<family> label values (e.g. ['opus']), and the directory it was found from."""
+
+    families: list[str]
+    directory: Path
 
 
 def allow() -> None:
@@ -294,7 +309,29 @@ def create_commands(tokens: list[str]) -> list[CreateCommand]:
     return creates
 
 
-def create_denial(create: CreateCommand) -> str | None:
+def working_directories(tokens: list[str], start: Path) -> list[Path]:
+    """`start`, then each directory the command changes into, in order and without repeats."""
+    directories = [start]
+    current = start
+    for segment in command_segments(tokens):
+        if segment[0] != _CD_COMMAND:
+            continue
+        target = next((token for token in segment[1:] if not token.startswith("-")), "")
+        if not target:
+            continue
+        try:
+            directory = (current / Path(target).expanduser()).resolve()
+        except RuntimeError:  # `~name` for a user that does not exist
+            continue
+        if not directory.is_dir():
+            continue
+        current = directory
+        if directory not in directories:
+            directories.append(directory)
+    return directories
+
+
+def create_denial(create: CreateCommand, directories: list[Path]) -> str | None:
     """Why this create must be blocked, or None if its model labelling is correct."""
     families = model_families(create.explicit_labels)
     known = {str(family) for family in ModelFamily}
@@ -303,11 +340,11 @@ def create_denial(create: CreateCommand) -> str | None:
         return f"Blocked: this `bd create` names unknown model family {named}. {_HOW_TO_LABEL}"
     inherited: set[str] = set()
     if create.parent_id and create.inherits_labels:
-        parent_families = bead_model_labels([create.parent_id]).get(create.parent_id)
-        if parent_families is None:
+        parent = find_model_labels([create.parent_id], directories).get(create.parent_id)
+        if parent is None:
             # Parent unreadable: cannot compute the effective set, so do not guess.
             return None
-        inherited = set(parent_families)
+        inherited = set(parent.families)
     effective = families | inherited
 
     if not effective:
@@ -452,8 +489,8 @@ def agent_model_family(agent: IssuingAgent) -> str | None:
     return current_model_family(agent.transcript_path) or launch_record_family(agent.launch_record_path, agent.agent_id)
 
 
-def bead_model_labels(issue_ids: list[str]) -> dict[str, list[str]]:
-    """Map of issue_id -> its model:<family> label values (e.g. ['opus']), missing if unknown."""
+def bead_model_labels(issue_ids: list[str], directory: Path) -> dict[str, list[str]]:
+    """Map of issue_id -> its model:<family> label values, missing if `directory`'s repo lacks it."""
     try:
         # issue_ids come from shlex-tokenised argv positions (never a raw shell string), passed
         # as separate argv elements with shell=False; "bd" is resolved via PATH deliberately,
@@ -464,6 +501,7 @@ def bead_model_labels(issue_ids: list[str]) -> dict[str, list[str]]:
             text=True,
             timeout=_BD_SHOW_TIMEOUT_SECS,
             check=False,
+            cwd=directory,
         )
     except OSError, subprocess.TimeoutExpired:
         return {}
@@ -486,6 +524,18 @@ def bead_model_labels(issue_ids: list[str]) -> dict[str, list[str]]:
     return labels_by_id
 
 
+def find_model_labels(issue_ids: list[str], directories: list[Path]) -> dict[str, BeadLabels]:
+    """Map of issue_id -> its labels from the first of `directories` that has it, missing if none does."""
+    found: dict[str, BeadLabels] = {}
+    for directory in directories:
+        missing = [issue_id for issue_id in issue_ids if issue_id not in found]
+        if not missing:
+            break
+        for issue_id, families in bead_model_labels(missing, directory).items():
+            found[issue_id] = BeadLabels(families=families, directory=directory)
+    return found
+
+
 def main() -> None:
     # Standard-library-only script (see module docstring); every field access below is via
     # .get() with a None-safe fallback, and the __main__ guard below fails open on any
@@ -493,9 +543,11 @@ def main() -> None:
     hook_input = json.load(sys.stdin)  # noqa: ML400
     command = (hook_input.get("tool_input") or {}).get("command", "")
     tokens = tokenise(command)
+    session_directory = Path(hook_input.get("cwd") or Path.cwd())
+    directories = working_directories(tokens, session_directory)
 
     for create in create_commands(tokens):
-        denial = create_denial(create)
+        denial = create_denial(create, directories)
         if denial is not None:
             deny(denial)
             return
@@ -505,7 +557,8 @@ def main() -> None:
         allow()
         return
 
-    labels_by_id = bead_model_labels(issue_ids)
+    beads = find_model_labels(issue_ids, directories)
+    labels_by_id = {issue_id: bead.families for issue_id, bead in beads.items()}
     ambiguous = [
         Mismatch(issue_id, wanted) for issue_id in issue_ids if len(wanted := labels_by_id.get(issue_id) or []) > 1
     ]
@@ -545,7 +598,12 @@ def main() -> None:
         return
 
     details = "; ".join(f"{m.issue_id} wants {'/'.join(m.wanted_families)}" for m in mismatches)
-    claim_anyway = ", ".join(f"`! bd update {m.issue_id} --claim`" for m in mismatches)
+    # The user's shell starts in the session's directory, so a bead found elsewhere needs its own.
+    bd_for = {
+        issue_id: "bd" if bead.directory == session_directory else f"bd -C {shlex.quote(str(bead.directory))}"
+        for issue_id, bead in beads.items()
+    }
+    claim_anyway = ", ".join(f"`! {bd_for[m.issue_id]} update {m.issue_id} --claim`" for m in mismatches)
     deny(
         f"Blocked: {agent.description} is running on '{current_family}', but {details}. Stop and ask "
         "the user whether to switch model, delegate the bead to an agent on the wanted model, "
