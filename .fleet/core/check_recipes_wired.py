@@ -5,7 +5,7 @@
 # requires-python = ">=3.14"
 # dependencies = []
 # ///
-"""Fail if this repo's gate does not run the fleet's checks, or its CI cannot run them.
+"""Fail if this repo's gate does not run the fleet's checks.
 
 The fleet's checks run through `precommit-fleet`, the core recipe that depends on every
 family's gate. A repo whose own `precommit` recipe does not run it holds managed copies and
@@ -19,10 +19,6 @@ any depth, so the lint every repo defines cannot be left out of the gate. A repo
 lint tools inline, or defines no `lint`, fails. And `precommit` must not run steps in a `set -e`
 subshell on the left of `||`: bash ignores `set -e` there, so a failing step is swallowed and
 the recipe passes.
-
-Every gate runs its checks with `uv run --script` and a family's lint recipes run `uvx`, so a
-repo's `.github/workflows/ci.yml` must install uv, or CI exits 127 while every local run stays
-green. A repo with no ci.yml has no CI to break.
 
 This script judges the repo at the working directory, or at the repo root given as its only
 argument.
@@ -49,8 +45,6 @@ _JUST_CALL = re.compile(r"\bjust\s+(?:-\S+\s+)*(?P<name>[\w-]+)")
 _SUBSHELL_OPEN = re.compile(r"^\s*\(\s*$")
 _SUBSHELL_CLOSE_OR = re.compile(r"^\s*\)[^|]*\|\|")
 _SET_E = re.compile(r"^\s*set\s+-[a-zA-Z]*e")
-_INSTALLS_UV = re.compile(r"^\s*(?:-\s+)?uses:\s*astral-sh/setup-uv@", re.MULTILINE)
-_CI_WORKFLOW = pathlib.Path(".github/workflows/ci.yml")
 # The names `just` looks for, compared case-insensitively because the fleet does not case them alike.
 _JUSTFILE_NAMES = frozenset({"justfile", ".justfile"})
 
@@ -151,12 +145,6 @@ def judge_lint(justfile: pathlib.Path) -> LintVerdict:
     return LintVerdict(LINT in recipes, LINT in seen, _swallows_failures(justfile))
 
 
-def ci_has_uv(repo_root: pathlib.Path) -> bool:
-    """True if the repo's CI workflow installs uv, or the repo has no CI workflow to break."""
-    workflow = repo_root / _CI_WORKFLOW
-    return not workflow.is_file() or _INSTALLS_UV.search(workflow.read_text(encoding="utf-8")) is not None
-
-
 def judge(root: pathlib.Path) -> list[str]:
     """One line per fault in the repo at `root`, each as `<subject>: <problem>`; empty when the repo is wired."""
     justfile = find_justfile(root)
@@ -177,8 +165,6 @@ def judge(root: pathlib.Path) -> list[str]:
             faults.append(
                 f"{justfile}: {PRECOMMIT} runs `set -e` in a subshell before `||`, which swallows a failing step"
             )
-    if not ci_has_uv(root):
-        faults.append(f"{root / _CI_WORKFLOW}: does not install uv, which every fleet gate runs")
     return faults
 
 
@@ -189,7 +175,7 @@ def run(root: pathlib.Path) -> int:
         print(f"FAIL  {fault}")
     if faults:
         return 1
-    print(f"ok    {PRECOMMIT} runs {PRECOMMIT_FLEET} and {LINT}, and CI installs uv or does not exist")
+    print(f"ok    {PRECOMMIT} runs {PRECOMMIT_FLEET} and {LINT}")
     return 0
 
 

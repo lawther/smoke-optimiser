@@ -128,16 +128,21 @@
         {
           "executable": true,
           "path": ".fleet/core/check_recipes_wired.py",
-          "sha256": "7f359a4851bad998691cd998577907773612d3a611e1b91a84791783ec494d28"
+          "sha256": "bf70b8e3c8701caad5dc89c4aa69869f49258a2d00829c146c535d318ba487ef"
         },
         {
           "executable": true,
           "path": ".fleet/core/fleet_config.py",
           "sha256": "04024cda624087e6c7cbe73a1e06018a0f3f3eea93358d961f6401a2fc7ed1e6"
+        },
+        {
+          "executable": false,
+          "path": ".fleet/core/just_dump.py",
+          "sha256": "32b7ef4afc7f2c18ed55b7322d021af1d72b39d07b6732ae5e12402bc2bd384a"
         }
       ],
       "registrations": [],
-      "source": "fleet@f547591"
+      "source": "fleet@affa77a"
     },
     "git_hooks": {
       "blocks": [
