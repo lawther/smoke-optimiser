@@ -191,16 +191,26 @@
         {
           "executable": true,
           "path": ".fleet/github/check_ci_triggers.py",
-          "sha256": "0f08bb668c9f2d6a58e644a680daa702971273b77ea1d550273c7506420ee06f"
+          "sha256": "c6fd24b3483fb2fab6b0dc0684e59a7d498ec251402b013f1a736e4cba591659"
         },
         {
           "executable": true,
           "path": ".fleet/github/check_no_dependabot.py",
           "sha256": "1cfdc67d5de75cf2afab2534b42a764e28de66381525f5a9a85c85afbe5f9a06"
+        },
+        {
+          "executable": true,
+          "path": ".fleet/github/check_release_gated.py",
+          "sha256": "afe7ce5b120f111eb1e054eaaeca0f121e548078363fa8a9e370bceed625d487"
+        },
+        {
+          "executable": false,
+          "path": ".fleet/github/workflows.py",
+          "sha256": "b28acc394b6bd55d99da4f6094713241b89e7ffa166508baa7c166bd38f1c02a"
         }
       ],
       "registrations": [],
-      "source": "fleet@d1b1646"
+      "source": "fleet@78c7e9a"
     },
     "lint": {
       "blocks": [
