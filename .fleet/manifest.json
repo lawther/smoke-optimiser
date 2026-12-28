@@ -179,7 +179,7 @@
           "begin": "# BEGIN FLEET RECIPES (GITHUB)",
           "end": "# END FLEET RECIPES (GITHUB)",
           "path": "Justfile",
-          "sha256": "3b1d43ea279be9405b91c881748a6fa14672ab106f330e210810b262439ca085"
+          "sha256": "2ecbe39a2f6bb3316c70369f6ad7372a68115b24ce4cc365ac14d057d86563d3"
         }
       ],
       "files": [
@@ -192,6 +192,11 @@
           "executable": true,
           "path": ".fleet/github/check_actions_pinned.py",
           "sha256": "580a3f0788cf1ec0ff6b4f10f62a5fbf42cf346bf3780d2a14bf4ddc2744002c"
+        },
+        {
+          "executable": true,
+          "path": ".fleet/github/check_ci_has_uv.py",
+          "sha256": "0e11765bf47412ef35d047939b9f43717bdb9b95e85f59e1f8399776c58a58a0"
         },
         {
           "executable": true,
@@ -215,7 +220,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@78c7e9a"
+      "source": "fleet@55120df"
     },
     "lint": {
       "blocks": [

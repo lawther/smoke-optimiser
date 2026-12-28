@@ -255,10 +255,12 @@ lint-workflows:
     fi
     exit "$status"
 
-# Fail if a workflow fails zizmor, an action is not pinned to a commit SHA, CI starts at times the
-# repo's visibility does not allow, or the repo tracks a dependabot.yml.
+# Fail if a workflow fails zizmor, an action is not pinned to a commit SHA, a job runs uv without
+# installing it, CI starts at times the repo's visibility does not allow, or the repo tracks a
+# dependabot.yml.
 fleet-gate-github: lint-workflows
     @uv run --script .fleet/github/check_actions_pinned.py
+    @uv run --script .fleet/github/check_ci_has_uv.py
     @uv run --script .fleet/github/check_ci_triggers.py
     @uv run --script .fleet/github/check_no_dependabot.py
 
