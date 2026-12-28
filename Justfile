@@ -241,19 +241,24 @@ _git-hooks-path-kind:
 # zizmor's version is fleet's locked one, stamped in by the sync, so update-deps there
 # upgrades it fleet-wide. --offline keeps the audit reproducible and token-free in the git hook;
 # Dependabot alerts report known-vulnerable actions instead, and update-deps lists each one. zizmor
-# exits 3 when it collects no input, which is a repo with no workflows or composite actions.
+# exits 3 when it collects no input, which is a repo with no workflows or composite actions. Its
+# output is shown only when it fails: it counts suppressed findings even when clean.
 #
 # Audit this repo's GitHub Actions workflows and composite actions with zizmor.
 lint-workflows:
     #!/usr/bin/env bash
     set -uo pipefail
     status=0
-    uvx zizmor@1.33.1 --offline . || status=$?
+    output=$(uvx zizmor@1.33.1 --quiet --offline . 2>&1) || status=$?
     if [ "$status" -eq 3 ]; then
-        echo "lint-workflows: nothing to audit"
+        echo "✔︎ GitHub Actions lint (nothing to audit)"
         exit 0
     fi
-    exit "$status"
+    if [ "$status" -ne 0 ]; then
+        printf '%s\n' "$output" >&2
+        exit "$status"
+    fi
+    echo "✔︎ GitHub Actions lint"
 
 # Fail if a workflow fails zizmor, an action is not pinned to a commit SHA, a job runs uv without
 # installing it, CI starts at times the repo's visibility does not allow, or the repo tracks a
