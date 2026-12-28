@@ -18,7 +18,7 @@ check-fleet:
 # Run every check the fleet requires of this repo: the integrity check and each family's gate.
 precommit-fleet: check-fleet fleet-gate-core fleet-gate-rules fleet-gate-git-hooks fleet-gate-lint fleet-gate-github
 
-# Fail if the repo's precommit skips precommit-fleet, its CI lacks uv, or its fleet.toml is invalid.
+# Fail if the repo's precommit skips precommit-fleet or lint, or its fleet.toml is invalid.
 fleet-gate-core:
     @uv run --script .fleet/core/check_recipes_wired.py
     @uv run --script .fleet/core/fleet_config.py

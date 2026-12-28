@@ -116,7 +116,7 @@
           "begin": "# BEGIN FLEET RECIPES (CORE)",
           "end": "# END FLEET RECIPES (CORE)",
           "path": "Justfile",
-          "sha256": "989ae55949be29297626d7c1adab89edd1af17954acc26f69776040f53299fb7"
+          "sha256": "82e9b99f0310d9f41c9e9cb7e3b169fb61a144ab72c46d1a5ab233e7bcff03ce"
         }
       ],
       "files": [
@@ -142,7 +142,7 @@
         }
       ],
       "registrations": [],
-      "source": "fleet@affa77a"
+      "source": "fleet@55120df"
     },
     "git_hooks": {
       "blocks": [
