@@ -16,6 +16,15 @@
   recording the coverage targets and test paths the profiling run measured. A version 1
   profile is rejected on load -- re-run the profiling phase to regenerate it.
 
+## [0.3.6](https://github.com/lawther/smoke-optimiser/compare/v0.3.5...v0.3.6) (2026-12-29)
+
+
+### Bug Fixes
+
+* **packaging:** drop Python version classifiers that the floor contradicts ([66c6a36](https://github.com/lawther/smoke-optimiser/commit/66c6a362d2b7235e57b2c934690f24d71d8ba089))
+* **precommit:** run the lint recipe from precommit ([41bd177](https://github.com/lawther/smoke-optimiser/commit/41bd1770c3205642b2a6b1edd38ba7dbcef651c8))
+* **release:** derive the version from __init__.py so uv.lock needs no bump ([6f452d5](https://github.com/lawther/smoke-optimiser/commit/6f452d5e805e3924a2cb471498a1116e921e2923))
+
 ## [0.3.5](https://github.com/lawther/smoke-optimiser/compare/v0.3.4...v0.3.5) (2026-11-10)
 
 
