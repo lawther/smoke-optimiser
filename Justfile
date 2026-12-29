@@ -260,14 +260,36 @@ lint-workflows:
     fi
     echo "✔︎ GitHub Actions lint"
 
+# A release that does not run precommit itself runs this first, because nothing stops merging a release
+# PR whose CI is red or never ran, or after main has moved on. It passes when a successful run of ci.yml
+# has the same tree, so exactly the same files, as the tag's commit. It looks through the newest 100
+# successful runs, one page and GitHub's maximum. Needs GH_TOKEN with actions: read, and a checkout, from
+# which gh fills in {owner} and {repo}.
+#
+# Refuse to ship a release whose exact code CI has not passed.
+verify-release-tested tag:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tag_tree=$(gh api "repos/{owner}/{repo}/commits/{{ tag }}" --jq .commit.tree.sha)
+    tested=$(gh api "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?status=success&per_page=100" \
+        --jq "[.workflow_runs[] | select(.head_commit.tree_id == \"${tag_tree}\") | .html_url] | first // empty")
+    if [[ -z "${tested}" ]]; then
+        echo "❌ No successful CI run tested {{ tag }}'s exact code (tree ${tag_tree})." >&2
+        echo "   Run CI on the tag: gh workflow run ci.yml --ref {{ tag }}" >&2
+        echo "   Once it is green, re-run this release's failed job." >&2
+        exit 1
+    fi
+    echo "✔︎ {{ tag }}'s code passed CI: ${tested}"
+
 # Fail if a workflow fails zizmor, an action is not pinned to a commit SHA, a job runs uv without
-# installing it, CI starts at times the repo's visibility does not allow, or the repo tracks a
-# dependabot.yml.
+# installing it, a release can ship code the gate has not passed, CI starts at times the repo's
+# visibility does not allow, or the repo tracks a dependabot.yml.
 fleet-gate-github: lint-workflows
     @uv run --script .fleet/github/check_actions_pinned.py
     @uv run --script .fleet/github/check_ci_has_uv.py
     @uv run --script .fleet/github/check_ci_triggers.py
     @uv run --script .fleet/github/check_no_dependabot.py
+    @uv run --script .fleet/github/check_release_gated.py
 
 # END FLEET RECIPES (GITHUB)
 
